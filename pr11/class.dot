@@ -1,0 +1,28 @@
+digraph C {
+  graph [rankdir=TB, bgcolor="white", pad=0.2, nodesep=0.3, ranksep=0.4];
+  node [shape=record, style="filled", fontname="Times New Roman", fontsize=10, color="#2F5597", fillcolor="#F7FBFF"];
+  edge [fontname="Times New Roman", fontsize=9, color="#555555"];
+
+  main [label="{Main||+ main(String[]) void\l+ runChecks() void\l}"];
+  self [label="{SelfCheck||+ main(String[]) void\l}"];
+
+  i [label="{ClientImporter|- parser ClientCsvParser\l- validator ClientValidator\l- repository ClientRepository\l|+ ClientImporter(ClientRepository)\l+ importFile(Path) ImportResult\l}"];
+  p [label="{ClientCsvParser|+ EXPECTED_COLUMNS : int = 3\l|+ parse(String,int) ClientDraft\l}"];
+  v [label="{ClientValidator|+ MAX_NAME_LENGTH : int = 15\l|+ validate(ClientDraft) List[String]\l- isValidEmail(String) boolean\l}"];
+  r [label="{ClientRepository|- data Map[String,Client]\l|+ save(Client) void\l+ findByInn(String) Client\l}"];
+  res [label="{ImportResult|- accepted int\l- errors List[ImportError]\l|+ addAccepted() void\l+ addError(ImportError) void\l+ accepted() int\l+ errors() List[ImportError]\l}"];
+
+  client [label="{Client \<\<record\>\>|- inn String\l- name String\l- email String\l|}"];
+  draft [label="{ClientDraft \<\<record\>\>|- inn String\l- name String\l- email String\l|}"];
+  err [label="{ImportError \<\<record\>\>|- lineNumber int\l- message String\l|}"];
+
+  self -> main [style=dashed];
+  main -> i [style=dashed];
+  i -> p [label="1", arrowtail=diamond, dir=both];
+  i -> v [label="1", arrowtail=diamond, dir=both];
+  i -> r [label="1", arrowtail=odiamond, dir=both];
+  i -> res [label="returns", style=dashed, arrowhead=open];
+  p -> draft [style=dashed];
+  r -> client [label="0..*"];
+  res -> err [label="0..*"];
+}
