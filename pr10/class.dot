@@ -1,0 +1,32 @@
+digraph C {
+  graph [rankdir=TB, bgcolor="white", pad=0.2, nodesep=0.3, ranksep=0.4];
+  node [shape=record, style="filled", fontname="Times New Roman", fontsize=10, color="#2F5597", fillcolor="#F7FBFF"];
+  edge [fontname="Times New Roman", fontsize=9, color="#555555"];
+
+  p [label="{\<\<interface\>\>\nDeliveryPolicy||+ supports(DeliveryRequest) boolean\l+ calculateCost(DeliveryRequest) double\l}"];
+  std [label="{StandardCourierPolicy||+ supports(DeliveryRequest) boolean\l+ calculateCost(DeliveryRequest) double\l}"];
+  exp [label="{ExpressPolicy||+ supports(DeliveryRequest) boolean\l+ calculateCost(DeliveryRequest) double\l}"];
+  pick [label="{PickupPolicy||+ supports(DeliveryRequest) boolean\l+ calculateCost(DeliveryRequest) double\l}"];
+  post [label="{PostPolicy|+ MIN_COST : double = 15.0\l|+ supports(DeliveryRequest) boolean\l+ calculateCost(DeliveryRequest) double\l}"];
+
+  f [label="{DeliveryPolicyFactory|- policies Map[DeliveryType,DeliveryPolicy]\l|+ DeliveryPolicyFactory()\l+ get(DeliveryType) DeliveryPolicy\l}"];
+  s [label="{DeliveryService|- factory DeliveryPolicyFactory\l|+ DeliveryService(DeliveryPolicyFactory)\l+ calculate(DeliveryRequest) double\l}"];
+
+  req [label="{DeliveryRequest \<\<record\>\>|- type DeliveryType\l- distanceKm double\l- weightKg double\l- orderAmount double\l|}"];
+  dt [label="{DeliveryType \<\<enum\>\>|STANDARD\lEXPRESS\lPICKUP\lPOST\l}"];
+
+  main [label="{Main||+ main(String[]) void\l+ runChecks() void\l}"];
+  self [label="{SelfCheck||+ main(String[]) void\l}"];
+
+  std -> p [label="implements", arrowhead=empty, style=dashed];
+  exp -> p [label="implements", arrowhead=empty, style=dashed];
+  pick -> p [label="implements", arrowhead=empty, style=dashed];
+  post -> p [label="implements", arrowhead=empty, style=dashed];
+
+  f -> p [label="returns", style=dashed, arrowhead=open];
+  s -> f [label="1", arrowtail=odiamond, dir=both];
+  s -> req [style=dashed];
+  req -> dt [label="1"];
+  self -> main [style=dashed];
+  main -> s [style=dashed];
+}
